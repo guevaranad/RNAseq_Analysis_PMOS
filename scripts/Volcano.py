@@ -29,9 +29,13 @@ results_folder = project_folder / "results"
 results_folder.mkdir(exist_ok=True)
 
 
-# 3. Read differential expression results
-data = pd.read_csv(data_file_path, sep="\t")
-
+# 3. Read differential expression results and cleann columns
+data = pd.read_csv(data_file_path, sep=",")
+data.columns = data.columns.str.strip()
+# Check column names
+print("Columns found:", data.columns.tolist())
+#print(data.head())
+#print(data.shape)
 
 # 4. Check required columns
 required_columns = ["log2FoldChange", "padj"]
