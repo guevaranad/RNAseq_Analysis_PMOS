@@ -10,7 +10,7 @@ original = pd.read_csv(
 )
 
 gseapy = pd.read_csv(
-    "/Users/nadiaguevara/PycharmProjects/RNAseq_Analysis_PMOS/results/GSEA_GO_BP_2026/prerank/GSEA_ranked_genes.rnk",
+    "/results/GSEA_ranked_genes.rnk",
     sep="\t",
     header=None,
     names=["Gene", "Score"]
