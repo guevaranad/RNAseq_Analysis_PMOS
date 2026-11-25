@@ -4,12 +4,15 @@
     <option name="autoReloadType" value="ALL" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="57ea12f5-3900-451a-95f8-42f45a05d09a" name="Changes" comment="11/17">
-      <change afterPath="$PROJECT_DIR$/data/DESeq2_KO_vs_WT_results.csv" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/scripts/GSEA.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/scripts/GSEA_test.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/scripts/GSEA_test_2.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+    <list default="true" id="57ea12f5-3900-451a-95f8-42f45a05d09a" name="Changes" comment="11/23">
+      <change afterPath="$PROJECT_DIR$/scripts/GSEA_KEGG.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/scripts/Heatmap_DEG.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/scripts/Targeted_Gene_Expression.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/GSEA.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/GSEA.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/GSEA_test_2.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/GSEA_test_2.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/Heatmap.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/Heatmap.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/PCA.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/PCA.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/PCA_test.py" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/scripts/Volcano.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/Volcano.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -52,10 +55,13 @@
   "keyToString": {
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "Python.GSEA.executor": "Run",
+    "Python.GSEA_KEGG.executor": "Run",
     "Python.GSEA_test_2.executor": "Run",
     "Python.Heatmap.executor": "Run",
+    "Python.Heatmap_DEG.executor": "Run",
     "Python.PCA.executor": "Run",
     "Python.PCA_test.executor": "Run",
+    "Python.TG_Exp.executor": "Run",
     "Python.Volcano.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
@@ -74,12 +80,12 @@
       <recent name="$PROJECT_DIR$/data" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/results" />
       <recent name="$PROJECT_DIR$/results/GSEA_GO_BP_2026/prerank" />
       <recent name="$PROJECT_DIR$/data" />
-      <recent name="$PROJECT_DIR$/results" />
     </key>
   </component>
-  <component name="RunManager">
+  <component name="RunManager" selected="Python.GSEA">
     <configuration name="GSEA" type="PythonConfigurationType" factoryName="Python">
       <module name="RNAseq_Analysis_PMOS" />
       <option name="ENV_FILES" value="" />
@@ -99,6 +105,32 @@
       <option name="RUN_TOOL" value="" />
       <option name="SCRIPT_NAME" value="$PROJECT_DIR$/scripts/GSEA.py" />
       <option name="PARAMETERS" value="$PROJECT_DIR$/data/DESeq2_KO_vs_WT_results.csv" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <configuration name="GSEA_KEGG" type="PythonConfigurationType" factoryName="Python">
+      <module name="RNAseq_Analysis_PMOS" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="SDK_NAME" value="~/PycharmProjects/RNAseq_Analysis_PMOS/.venv" />
+      <option name="WORKING_DIRECTORY" value="" />
+      <option name="IS_MODULE_SDK" value="false" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="DEBUG_JUST_MY_CODE" value="false" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="RUN_TOOL" value="" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/scripts/GSEA_KEGG.py" />
+      <option name="PARAMETERS" value="$PROJECT_DIR$/results/GSEA_ranked_genes.rnk" />
       <option name="SHOW_COMMAND_LINE" value="false" />
       <option name="EMULATE_TERMINAL" value="false" />
       <option name="MODULE_MODE" value="false" />
@@ -132,6 +164,32 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
+    <configuration name="Heatmap_DEG" type="PythonConfigurationType" factoryName="Python">
+      <module name="RNAseq_Analysis_PMOS" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="SDK_NAME" value="~/PycharmProjects/RNAseq_Analysis_PMOS/.venv" />
+      <option name="WORKING_DIRECTORY" value="" />
+      <option name="IS_MODULE_SDK" value="false" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="DEBUG_JUST_MY_CODE" value="false" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="RUN_TOOL" value="" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/scripts/Heatmap_DEG.py" />
+      <option name="PARAMETERS" value="$PROJECT_DIR$/data/salmon.merged.gene_tpm.tsv $PROJECT_DIR$/data/DESeq2_KO_vs_WT_results.csv" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
     <configuration name="PCA" type="PythonConfigurationType" factoryName="Python" nameIsGenerated="true">
       <module name="RNAseq_Analysis_PMOS" />
       <option name="ENV_FILES" value="" />
@@ -151,6 +209,32 @@
       <option name="RUN_TOOL" value="" />
       <option name="SCRIPT_NAME" value="$PROJECT_DIR$/scripts/PCA.py" />
       <option name="PARAMETERS" value="$PROJECT_DIR$/data/salmon.merged.gene_tpm.tsv" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <configuration name="TG_Exp" type="PythonConfigurationType" factoryName="Python">
+      <module name="RNAseq_Analysis_PMOS" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="SDK_NAME" value="~/PycharmProjects/RNAseq_Analysis_PMOS/.venv" />
+      <option name="WORKING_DIRECTORY" value="" />
+      <option name="IS_MODULE_SDK" value="false" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="DEBUG_JUST_MY_CODE" value="false" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="RUN_TOOL" value="" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/scripts/Targeted_Gene_Expression.py" />
+      <option name="PARAMETERS" value="$PROJECT_DIR$/data/salmon.merged.gene_tpm.tsv $PROJECT_DIR$/data/DESeq2_KO_vs_WT_results.csv" />
       <option name="SHOW_COMMAND_LINE" value="false" />
       <option name="EMULATE_TERMINAL" value="false" />
       <option name="MODULE_MODE" value="false" />
@@ -188,7 +272,10 @@
       <item itemvalue="Python.PCA" />
       <item itemvalue="Python.Volcano" />
       <item itemvalue="Python.GSEA" />
+      <item itemvalue="Python.GSEA_KEGG" />
       <item itemvalue="Python.Heatmap" />
+      <item itemvalue="Python.Heatmap_DEG" />
+      <item itemvalue="Python.TG_Exp" />
     </list>
   </component>
   <component name="SharedIndexes">
@@ -205,7 +292,7 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1794855375854</updated>
-      <workItem from="1794855376875" duration="35058000" />
+      <workItem from="1794855376875" duration="54319000" />
     </task>
     <task id="LOCAL-00001" summary="11/17">
       <option name="closed" value="true" />
@@ -215,7 +302,23 @@
       <option name="project" value="LOCAL" />
       <updated>1794972199628</updated>
     </task>
-    <option name="localTasksCounter" value="2" />
+    <task id="LOCAL-00002" summary="11/23">
+      <option name="closed" value="true" />
+      <created>1795472050962</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1795472050962</updated>
+    </task>
+    <task id="LOCAL-00003" summary="11/23">
+      <option name="closed" value="true" />
+      <created>1795472177314</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1795472177314</updated>
+    </task>
+    <option name="localTasksCounter" value="4" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -223,7 +326,8 @@
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="11/17" />
-    <option name="LAST_COMMIT_MESSAGE" value="11/17" />
+    <MESSAGE value="11/23" />
+    <option name="LAST_COMMIT_MESSAGE" value="11/23" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -237,11 +341,14 @@
     </breakpoint-manager>
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
-    <SUITE FILE_PATH="coverage/RNAseq_Analysis_PMOS$GSEA.coverage" NAME="GSEA Coverage Results" MODIFIED="1795218742054" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="" />
-    <SUITE FILE_PATH="coverage/RNAseq_Analysis_PMOS$Heatmap.coverage" NAME="Heatmap Coverage Results" MODIFIED="1794971747664" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="" />
-    <SUITE FILE_PATH="coverage/RNAseq_Analysis_PMOS$PCA.coverage" NAME="PCA Coverage Results" MODIFIED="1795217917435" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="" />
-    <SUITE FILE_PATH="coverage/RNAseq_Analysis_PMOS$GSEA_test_2.coverage" NAME="GSEA_test_2 Coverage Results" MODIFIED="1795306646747" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/scripts" />
+    <SUITE FILE_PATH="coverage/RNAseq_Analysis_PMOS$Heatmap_DEG.coverage" NAME="Heatmap_DEG Coverage Results" MODIFIED="1795573058793" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="" />
+    <SUITE FILE_PATH="coverage/RNAseq_Analysis_PMOS$TG_Exp.coverage" NAME="TG_Exp Coverage Results" MODIFIED="1795568479842" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="" />
+    <SUITE FILE_PATH="coverage/RNAseq_Analysis_PMOS$GSEA.coverage" NAME="GSEA Coverage Results" MODIFIED="1795575206655" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="" />
+    <SUITE FILE_PATH="coverage/RNAseq_Analysis_PMOS$Heatmap.coverage" NAME="Heatmap Coverage Results" MODIFIED="1795573101236" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="" />
+    <SUITE FILE_PATH="coverage/RNAseq_Analysis_PMOS$PCA.coverage" NAME="PCA Coverage Results" MODIFIED="1795569827583" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="" />
+    <SUITE FILE_PATH="coverage/RNAseq_Analysis_PMOS$GSEA_test_2.coverage" NAME="GSEA_test_2 Coverage Results" MODIFIED="1795473201408" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/scripts" />
+    <SUITE FILE_PATH="coverage/RNAseq_Analysis_PMOS$GSEA_KEGG.coverage" NAME="GSEA_KEGG Coverage Results" MODIFIED="1795561788985" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="" />
     <SUITE FILE_PATH="coverage/RNAseq_Analysis_PMOS$PCA_test.coverage" NAME="PCA_test Coverage Results" MODIFIED="1794971003548" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/scripts" />
-    <SUITE FILE_PATH="coverage/RNAseq_Analysis_PMOS$Volcano.coverage" NAME="Volcano Coverage Results" MODIFIED="1795214820788" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="" />
+    <SUITE FILE_PATH="coverage/RNAseq_Analysis_PMOS$Volcano.coverage" NAME="Volcano Coverage Results" MODIFIED="1795570599735" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="" />
   </component>
 </project>
