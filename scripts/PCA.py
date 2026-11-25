@@ -80,7 +80,7 @@ pca_df = pd.DataFrame(
 
 # 11. Assign experimental groups
 pca_df["Group"] = [
-    "KO" if sample.startswith("KO") else "WT"
+    "Il22r-/-" if sample.startswith("KO") else "Il22r+/+"
     for sample in pca_df.index
 ]
 
@@ -93,7 +93,7 @@ pc2_percent = pca.explained_variance_ratio_[1] * 100
 # 13. Create PCA plot
 plt.figure(figsize=(8, 6))
 
-for group in ["WT", "KO"]:
+for group in ["Il22r+/+", "Il22r-/-"]:
 
     group_data = pca_df[pca_df["Group"] == group]
 
@@ -104,20 +104,27 @@ for group in ["WT", "KO"]:
         s=100
     )
 
-    # Label each sample
-    for sample in group_data.index:
-        plt.annotate(
-            sample,
-            (pca_df.loc[sample, "PC1"], pca_df.loc[sample, "PC2"]),
-            xytext=(5, 5),
-            textcoords="offset points"
-        )
+
+# Label each sample
+for sample in group_data.index:
+
+    if sample.startswith("KO"):
+        sample_label = sample.replace("KO", "Il22r-/-")
+    else:
+        sample_label = sample.replace("WT", "Il22r+/+")
+
+    plt.annotate(
+        sample_label,
+        (pca_df.loc[sample, "PC1"], pca_df.loc[sample, "PC2"]),
+        xytext=(5, 5),
+        textcoords="offset points"
+    )
 
 
 # 14. Format plot
 plt.xlabel(f"PC1 ({pc1_percent:.2f}% variance)")
 plt.ylabel(f"PC2 ({pc2_percent:.2f}% variance)")
-plt.title("PCA of WT and KO RNA-seq Samples")
+plt.title("PCA of granulosa-cell RNA-seq samples by Il22r+/+ and Il22r-/- genotype")
 plt.legend(title="Experimental Group")
 plt.grid(alpha=0.3)
 plt.tight_layout()

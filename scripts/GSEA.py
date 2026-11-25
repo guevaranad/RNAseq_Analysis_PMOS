@@ -11,7 +11,7 @@ from pathlib import Path
 
 
 # 2. Check for file input and obtain file on command line
-if len(sys.argv) < 2:
+if len(sys.argv) != 2:
     print("No file inputted. Enter: 'python GSEA.py <DE_results_file>' in the command line.")
     sys.exit(1)
 
@@ -82,7 +82,7 @@ ranking = ranking.sort_values("stat", ascending=False)
 
 # 11. Save ranked gene list for GSEA
 #need to rank to track genes associated with KO vs WT expression based on the Wald statistic value
-# more positive values have stronger association to KO , more negative values have stronger association to WT
+# more positive values have stronger association to KO(Il22r-/-) , more negative values have stronger association to WT(Il22r+/+)
 ranking.to_csv(
     results_folder / "GSEA_ranked_genes.rnk",
     sep="\t",
@@ -142,7 +142,7 @@ ax = dotplot(
     x="NES",
     size=6,
     top_term=20,
-    title="GSEA - GO Biological Process (KO vs WT)",
+    title="GSEA - GO Biological Process (Il22r-/- vs. Il22r+/+)",
     figsize=(10, 8),
     cutoff=0.25
 )
@@ -155,7 +155,7 @@ if ax is not None and hasattr(ax, "figure"):
 else:
     fig = plt.gcf()
 
-plot_path = results_folder / "GSEA_GO_BP_2026_dotplot.png"
+plot_path = results_folder / "GSEA_GO_BP_2026_Il22r_KO_vs_WT_dotplot.png"
 
 fig.savefig(
     plot_path,
@@ -169,6 +169,8 @@ print("File exists:", plot_path.is_file())
 
 plt.show()
 
+
+
 # 18. Create individual GSEA enrichment plots
 
 # Select the top 5 pathways by FDR
@@ -176,22 +178,34 @@ top_pathways = results.sort_values("FDR q-val").head(5)
 
 for pathway in top_pathways["Term"]:
 
-# Generate enrichment plot
-    ax = gp.plot.gseaplot(
+    # Generate enrichment plot
+    axes = gp.plot.gseaplot(
         rank_metric=pre_res.ranking,
         term=pathway,
         **pre_res.results[pathway]
     )
 
+    # Get the figure associated with the GSEApy axes
+    fig = axes[0].figure
+
+    # Add overall figure title
+    fig.suptitle(
+        f"{pathway}\nIL22R KO vs. IL22R WT",
+        fontsize=16
+    )
+
+    # Leave room for the title
+    fig.tight_layout(rect=[0, 0, 1, 0.90])
+
     # Save each pathway plot
     safe_name = pathway.replace("/", "_").replace(" ", "_")
 
-    plt.savefig(
-        results_folder / f"GSEA_{safe_name}.png",
+    fig.savefig(
+        results_folder / f"GSEA_Il22r_{safe_name}.png",
         dpi=300,
         bbox_inches="tight"
     )
 
-    plt.close()
+    plt.close(fig)
 
 print("Individual enrichment plots saved successfully!")

@@ -8,8 +8,8 @@ import sys
 from pathlib import Path
 
 
-# 1. Check command-line arguments
-if len(sys.argv) < 2:
+# 1. Check command-line arguments, use ! so no input other than 1 file
+if len(sys.argv) != 2:
     print("No file inputted. Enter: 'python Volcano.py <DE_results_file>' in the command line.")
     sys.exit(1)
 
@@ -129,9 +129,9 @@ plt.axvline(
 
 
 # 11. Add plot labels and formatting
-plt.xlabel("Log2 Fold Change (KO vs WT)")
+plt.xlabel("Log2 Fold Change (Il22r-/- vs Il22r+/+)")
 plt.ylabel("-Log10 Adjusted P-value")
-plt.title("Volcano Plot: KO vs WT")
+plt.title("Differential Gene Expression: Il22r⁻/⁻ vs. Il22r⁺/⁺")
 
 plt.legend(title="Gene Expression")
 plt.grid(alpha=0.3)
