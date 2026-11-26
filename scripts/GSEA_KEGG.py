@@ -1,7 +1,7 @@
 
 # GSEA using KEGG_2019_Mouse
 # Comparison of JAK-STAT and TGF-beta pathways
-# DESeq2 contrast: KO vs WT
+# DESeq2 contrast: Il22r-/- vs Il22r+/+
 
 
 # 1. Import libraries
@@ -13,10 +13,6 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 
-
-# 2. Define project paths
-
-project_folder = Path(__file__).resolve().parent.parent
 
 # 2. Define project paths
 
@@ -178,13 +174,20 @@ comparison_df["Pathway"] = [
 
 fig, ax = plt.subplots(figsize=(9, 5))
 
+# Assign a separate vertical position to each pathway
+y_positions = np.arange(len(comparison_df))
+
 bars = ax.barh(
-    comparison_df["Pathway"],
-    comparison_df["NES"]
+    y_positions,
+    comparison_df["NES"],
+    height=0.5
 )
 
-# Reference line at zero
+# Set pathway labels
+ax.set_yticks(y_positions)
+ax.set_yticklabels(comparison_df["Pathway"])
 
+# Reference line at zero
 ax.axvline(
     x=0,
     linestyle="--",
@@ -193,52 +196,27 @@ ax.axvline(
 
 ax.set_xlabel("Normalized Enrichment Score (NES)")
 ax.set_ylabel("Pathway")
-ax.set_title("KEGG Pathway Enrichment: KO vs WT")
+ax.set_title("KEGG Pathway Enrichment: Il22r-/- vs Il22r+/+")
 
 # Add NES and FDR values to bars
-
 for bar, nes, fdr in zip(
     bars,
     comparison_df["NES"],
     comparison_df["FDR q-val"]
 ):
 
-    if nes >= 0:
-        label_position = nes
-        alignment = "left"
-    else:
-        label_position = nes
-        alignment = "right"
+    label_position = nes + 0.05 if nes >= 0 else nes - 0.05
 
     ax.text(
         label_position,
         bar.get_y() + bar.get_height() / 2,
         f"NES={nes:.3f} | FDR={fdr:.3f}",
         va="center",
-        ha=alignment,
+        ha="left" if nes >= 0 else "right",
         fontsize=9
     )
 
 plt.tight_layout()
-
-# Save comparison plot as PNG
-
-plt.savefig(
-    comparison_folder / "JAK_STAT_TGF_beta_NES_comparison.png",
-    dpi=300,
-    bbox_inches="tight"
-)
-
-# Save comparison plot as PDF
-
-plt.savefig(
-    comparison_folder / "JAK_STAT_TGF_beta_NES_comparison.pdf",
-    bbox_inches="tight"
-)
-
-plt.close()
-
-print("\nNES comparison plots saved!")
 
 
 # 9. Generate KEGG GSEA dot plot
@@ -347,7 +325,7 @@ ax.set_ylabel(
 )
 
 ax.set_title(
-    "KEGG GSEA Pathway Enrichment (KO vs WT)",
+    "KEGG GSEA Pathway Enrichment (Il22r-/- vs Il22r+/+)",
     fontsize=14,
     fontweight="bold"
 )

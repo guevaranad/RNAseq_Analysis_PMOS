@@ -1,7 +1,7 @@
 
 # Targeted gene-expression analysis
-# Comparison of ovulation-related genes in WT vs KO
-# DESeq2 contrast: KO vs WT
+# Comparison of ovulation-related genes in Il22r+/+ vs Il22r-/- granulosa cells
+# DESeq2 contrast: Il22r-/- vs Il22r+/+
 
 
 # 1. Import libraries
@@ -95,7 +95,9 @@ for column in required_deseq_columns:
 if "gene_id" not in tpm_data.columns:
     sys.exit("ERROR: Missing gene_id column in TPM file.")
 
-# Define sample columns
+# Define original sample columns
+# Keep these names unchanged for matching the TPM data
+
 sample_columns = [
     "WT_1", "WT_2", "WT_3",
     "KO_1", "KO_2", "KO_3"
@@ -181,9 +183,9 @@ for gene in target_genes:
 
         # Assign sample to experimental group
         if sample.startswith("WT"):
-            group = "WT"
+            group = "Il22r+/+"
         else:
-            group = "KO"
+            group = "Il22r-/-"
 
         target_gene_results.append({
             "Gene": gene,
@@ -249,13 +251,13 @@ for index, gene in enumerate(target_genes):
         axis.set_yticks([])
         continue
 
-    # Separate WT and KO expression values
+    # Separate Il22r+/+ and Il22r-/- expression values
     wt_values = gene_data[
-        gene_data["Group"] == "WT"
+        gene_data["Group"] == "Il22r+/+"
     ]["log2_TPM"].dropna()
 
     ko_values = gene_data[
-        gene_data["Group"] == "KO"
+        gene_data["Group"] == "Il22r-/-"
     ]["log2_TPM"].dropna()
 
     # Plot individual biological replicates
@@ -263,7 +265,7 @@ for index, gene in enumerate(target_genes):
         np.full(len(wt_values), 1),
         wt_values,
         s=65,
-        label="WT",
+        label="Il22r+/+",
         zorder=3
     )
 
@@ -271,7 +273,7 @@ for index, gene in enumerate(target_genes):
         np.full(len(ko_values), 2),
         ko_values,
         s=65,
-        label="KO",
+        label="Il22r-/-",
         zorder=3
     )
 
@@ -311,7 +313,7 @@ for index, gene in enumerate(target_genes):
     )
 
     axis.set_xticks([1, 2])
-    axis.set_xticklabels(["WT", "KO"])
+    axis.set_xticklabels(["Il22r+/+", "Il22r-/-"])
     axis.set_ylabel("log2(TPM + 1)")
     axis.set_xlim(0.5, 2.5)
     axis.grid(axis="y", linestyle="--", alpha=0.3)
@@ -322,7 +324,8 @@ figure.delaxes(axes[7])
 
 # Add overall figure title
 figure.suptitle(
-    "Expression of Ovulation-Related Genes (KO vs WT)",
+    "Expression of Ovulation-Related Genes "
+    "(Il22r-/- vs Il22r+/+)",
     fontsize=16,
     fontweight="bold"
 )
