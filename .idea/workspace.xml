@@ -4,16 +4,8 @@
     <option name="autoReloadType" value="ALL" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="57ea12f5-3900-451a-95f8-42f45a05d09a" name="Changes" comment="11/23">
-      <change afterPath="$PROJECT_DIR$/scripts/GSEA_KEGG.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/scripts/Heatmap_DEG.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/scripts/Targeted_Gene_Expression.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/GSEA.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/GSEA.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/GSEA_test_2.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/GSEA_test_2.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/Heatmap.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/Heatmap.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/PCA.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/PCA.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/PCA_test.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/Volcano.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/Volcano.py" afterDir="false" />
+    <list default="true" id="57ea12f5-3900-451a-95f8-42f45a05d09a" name="Changes" comment="11/24">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -85,7 +77,7 @@
       <recent name="$PROJECT_DIR$/data" />
     </key>
   </component>
-  <component name="RunManager" selected="Python.GSEA">
+  <component name="RunManager" selected="Python.TG_Exp">
     <configuration name="GSEA" type="PythonConfigurationType" factoryName="Python">
       <module name="RNAseq_Analysis_PMOS" />
       <option name="ENV_FILES" value="" />
@@ -130,7 +122,7 @@
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
       <option name="RUN_TOOL" value="" />
       <option name="SCRIPT_NAME" value="$PROJECT_DIR$/scripts/GSEA_KEGG.py" />
-      <option name="PARAMETERS" value="$PROJECT_DIR$/results/GSEA_ranked_genes.rnk" />
+      <option name="PARAMETERS" value="$PROJECT_DIR$/results/GSEA_GO_BP_2026_Il22r_KO_vs_WT/GSEA_ranked_genes.rnk" />
       <option name="SHOW_COMMAND_LINE" value="false" />
       <option name="EMULATE_TERMINAL" value="false" />
       <option name="MODULE_MODE" value="false" />
@@ -292,7 +284,7 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1794855375854</updated>
-      <workItem from="1794855376875" duration="54319000" />
+      <workItem from="1794855376875" duration="64730000" />
     </task>
     <task id="LOCAL-00001" summary="11/17">
       <option name="closed" value="true" />
@@ -318,7 +310,31 @@
       <option name="project" value="LOCAL" />
       <updated>1795472177314</updated>
     </task>
-    <option name="localTasksCounter" value="4" />
+    <task id="LOCAL-00004" summary="11/23">
+      <option name="closed" value="true" />
+      <created>1795576033538</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1795576033538</updated>
+    </task>
+    <task id="LOCAL-00005" summary="11/24">
+      <option name="closed" value="true" />
+      <created>1795576058666</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1795576058666</updated>
+    </task>
+    <task id="LOCAL-00006" summary="11/24">
+      <option name="closed" value="true" />
+      <created>1795732860901</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1795732860901</updated>
+    </task>
+    <option name="localTasksCounter" value="7" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -327,7 +343,8 @@
   <component name="VcsManagerConfiguration">
     <MESSAGE value="11/17" />
     <MESSAGE value="11/23" />
-    <option name="LAST_COMMIT_MESSAGE" value="11/23" />
+    <MESSAGE value="11/24" />
+    <option name="LAST_COMMIT_MESSAGE" value="11/24" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -337,17 +354,22 @@
           <line>36</line>
           <option name="timeStamp" value="3" />
         </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/scripts/Heatmap.py</url>
+          <line>111</line>
+          <option name="timeStamp" value="6" />
+        </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/RNAseq_Analysis_PMOS$Heatmap_DEG.coverage" NAME="Heatmap_DEG Coverage Results" MODIFIED="1795573058793" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="" />
-    <SUITE FILE_PATH="coverage/RNAseq_Analysis_PMOS$TG_Exp.coverage" NAME="TG_Exp Coverage Results" MODIFIED="1795568479842" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="" />
-    <SUITE FILE_PATH="coverage/RNAseq_Analysis_PMOS$GSEA.coverage" NAME="GSEA Coverage Results" MODIFIED="1795575206655" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="" />
+    <SUITE FILE_PATH="coverage/RNAseq_Analysis_PMOS$TG_Exp.coverage" NAME="TG_Exp Coverage Results" MODIFIED="1795625851997" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="" />
+    <SUITE FILE_PATH="coverage/RNAseq_Analysis_PMOS$GSEA.coverage" NAME="GSEA Coverage Results" MODIFIED="1795623022677" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="" />
     <SUITE FILE_PATH="coverage/RNAseq_Analysis_PMOS$Heatmap.coverage" NAME="Heatmap Coverage Results" MODIFIED="1795573101236" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="" />
     <SUITE FILE_PATH="coverage/RNAseq_Analysis_PMOS$PCA.coverage" NAME="PCA Coverage Results" MODIFIED="1795569827583" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="" />
     <SUITE FILE_PATH="coverage/RNAseq_Analysis_PMOS$GSEA_test_2.coverage" NAME="GSEA_test_2 Coverage Results" MODIFIED="1795473201408" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/scripts" />
-    <SUITE FILE_PATH="coverage/RNAseq_Analysis_PMOS$GSEA_KEGG.coverage" NAME="GSEA_KEGG Coverage Results" MODIFIED="1795561788985" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="" />
+    <SUITE FILE_PATH="coverage/RNAseq_Analysis_PMOS$GSEA_KEGG.coverage" NAME="GSEA_KEGG Coverage Results" MODIFIED="1795625448662" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="" />
     <SUITE FILE_PATH="coverage/RNAseq_Analysis_PMOS$PCA_test.coverage" NAME="PCA_test Coverage Results" MODIFIED="1794971003548" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/scripts" />
     <SUITE FILE_PATH="coverage/RNAseq_Analysis_PMOS$Volcano.coverage" NAME="Volcano Coverage Results" MODIFIED="1795570599735" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="" />
   </component>
