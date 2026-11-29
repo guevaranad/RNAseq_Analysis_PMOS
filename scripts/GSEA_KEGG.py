@@ -1,4 +1,3 @@
-
 # GSEA using KEGG_2019_Mouse
 # Comparison of JAK-STAT and TGF-beta pathways
 # DESeq2 contrast: Il22r-/- vs Il22r+/+
@@ -14,27 +13,27 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 
-# 2. Define project paths
+# 2. Define project paths and input file
 
 project_folder = Path(__file__).resolve().parent.parent
 
-# Get ranked gene file from command-line argument
+# Get DESeq2 results CSV from command-line argument
 
 if len(sys.argv) != 2:
-    print("Usage: python GSEA_KEGG.py <ranked_genes_file>")
+    print("Usage: python GSEA_KEGG.py <DESeq2_results.csv>")
     sys.exit(1)
 
-ranked_genes_file = Path(sys.argv[1]).expanduser()
+deseq_file = Path(sys.argv[1]).expanduser()
 
 # Resolve relative paths from project folder
 
-if not ranked_genes_file.is_absolute():
-    ranked_genes_file = project_folder / ranked_genes_file
+if not deseq_file.is_absolute():
+    deseq_file = project_folder / deseq_file
 
 # Check that input file exists
 
-if not ranked_genes_file.exists():
-    sys.exit(f"ERROR: Input file not found: {ranked_genes_file}")
+if not deseq_file.exists():
+    sys.exit(f"ERROR: Input file not found: {deseq_file}")
 
 # Define output folders
 
@@ -49,12 +48,92 @@ comparison_folder = (
 output_folder.mkdir(parents=True, exist_ok=True)
 comparison_folder.mkdir(parents=True, exist_ok=True)
 
-print(f"Input file: {ranked_genes_file}")
+print(f"Input file: {deseq_file}")
 
-# 3. Run preranked GSEA
+
+# 3. Prepare ranked gene list from DESeq2 results
+
+# Read DESeq2 results CSV
+
+deseq_data = pd.read_csv(deseq_file)
+
+# Clean column names
+
+deseq_data.columns = deseq_data.columns.str.strip()
+
+# Check required columns
+
+required_columns = ["GENENAME", "stat"]
+
+for column in required_columns:
+    if column not in deseq_data.columns:
+        sys.exit(f"ERROR: Missing required column: {column}")
+
+# Convert Wald statistic to numeric
+
+deseq_data["stat"] = pd.to_numeric(
+    deseq_data["stat"],
+    errors="coerce"
+)
+
+# Remove rows with missing gene names or statistics
+
+deseq_data = deseq_data.dropna(
+    subset=["GENENAME", "stat"]
+).copy()
+
+# Clean gene symbols
+
+deseq_data["GENENAME"] = (
+    deseq_data["GENENAME"].astype(str).str.strip()
+)
+
+deseq_data = deseq_data[
+    deseq_data["GENENAME"] != ""
+].copy()
+
+# Remove duplicate gene symbols
+# Keep the row with the largest absolute Wald statistic
+
+deseq_data["abs_stat"] = deseq_data["stat"].abs()
+
+deseq_data = (
+    deseq_data
+    .sort_values("abs_stat", ascending=False)
+    .drop_duplicates(subset="GENENAME")
+)
+
+# Create ranked gene list
+
+ranking = deseq_data[["GENENAME", "stat"]].copy()
+
+# Sort genes by Wald statistic, highest to lowest
+
+ranking = ranking.sort_values(
+    "stat",
+    ascending=False
+)
+
+print(f"Number of ranked genes: {len(ranking)}")
+
+# Save ranked gene list for reproducibility
+
+ranking_file = output_folder / "GSEA_KEGG_ranked_genes.rnk"
+
+ranking.to_csv(
+    ranking_file,
+    sep="\t",
+    index=False,
+    header=False
+)
+
+print(f"Ranked gene list saved: {ranking_file}")
+
+
+# 4. Run preranked KEGG GSEA
 
 kegg_results = gp.prerank(
-    rnk=str(ranked_genes_file),
+    rnk=ranking,
     gene_sets="KEGG_2019_Mouse",
     organism="Mouse",
     permutation_num=1000,
@@ -67,7 +146,7 @@ kegg_results = gp.prerank(
 print("KEGG GSEA completed!")
 
 
-# 4. Save complete GSEA results
+# 5. Save complete GSEA results
 
 results_df = kegg_results.res2d.copy()
 
@@ -79,7 +158,7 @@ results_df.to_csv(
 print("Complete GSEA results saved!")
 
 
-# 5. Identify JAK-STAT and TGF-beta pathways
+# 6. Identify JAK-STAT and TGF-beta pathways
 
 target_pathways = {
     "JAK_STAT": "JAK-STAT signaling pathway",
@@ -121,7 +200,7 @@ comparison_df.to_csv(
 print("\nSelected pathway results saved!")
 
 
-# 6. Generate individual GSEA enrichment plots
+# 7. Generate individual GSEA enrichment plots
 
 for pathway_name, search_term in target_pathways.items():
 
@@ -140,6 +219,7 @@ for pathway_name, search_term in target_pathways.items():
     pathway_term = matching_pathway.iloc[0]["Term"]
 
     # Generate enrichment plot
+
     gp.gseaplot(
         rank_metric=kegg_results.ranking,
         term=pathway_term,
@@ -152,14 +232,16 @@ for pathway_name, search_term in target_pathways.items():
     print(f"Saved {pathway_name} enrichment plot!")
 
 
-# 7. Prepare NES comparison plot
+# 8. Prepare NES comparison plot
 
 comparison_df["NES"] = pd.to_numeric(
-    comparison_df["NES"]
+    comparison_df["NES"],
+    errors="coerce"
 )
 
 comparison_df["FDR q-val"] = pd.to_numeric(
-    comparison_df["FDR q-val"]
+    comparison_df["FDR q-val"],
+    errors="coerce"
 )
 
 # Assign readable pathway names
@@ -170,11 +252,12 @@ comparison_df["Pathway"] = [
 ]
 
 
-# 8. Plot normalized enrichment scores
+# 9. Plot normalized enrichment scores
 
 fig, ax = plt.subplots(figsize=(9, 5))
 
 # Assign a separate vertical position to each pathway
+
 y_positions = np.arange(len(comparison_df))
 
 bars = ax.barh(
@@ -184,10 +267,12 @@ bars = ax.barh(
 )
 
 # Set pathway labels
+
 ax.set_yticks(y_positions)
 ax.set_yticklabels(comparison_df["Pathway"])
 
 # Reference line at zero
+
 ax.axvline(
     x=0,
     linestyle="--",
@@ -199,6 +284,7 @@ ax.set_ylabel("Pathway")
 ax.set_title("KEGG Pathway Enrichment: Il22r-/- vs Il22r+/+")
 
 # Add NES and FDR values to bars
+
 for bar, nes, fdr in zip(
     bars,
     comparison_df["NES"],
@@ -218,8 +304,23 @@ for bar, nes, fdr in zip(
 
 plt.tight_layout()
 
+# Save NES comparison plot
 
-# 9. Generate KEGG GSEA dot plot
+plt.savefig(
+    comparison_folder / "KEGG_NES_comparison.png",
+    dpi=300,
+    bbox_inches="tight"
+)
+
+plt.savefig(
+    comparison_folder / "KEGG_NES_comparison.pdf",
+    bbox_inches="tight"
+)
+
+plt.close()
+
+
+# 10. Generate KEGG GSEA dot plot
 
 # Convert enrichment statistics to numeric values
 
@@ -271,8 +372,6 @@ dotplot_df = pd.concat(
 
 
 # Calculate -log10(FDR) for dot color
-
-# Clip very small FDR values to avoid log10(0)
 
 dotplot_df["FDR_score"] = -np.log10(
     dotplot_df["FDR q-val"].clip(lower=1e-300)
@@ -380,7 +479,7 @@ plt.close()
 print("\nKEGG GSEA dot plot saved!")
 
 
-# 10. Print saved plots
+# 11. Print saved results
 
 print("\nAll KEGG GSEA analyses and plots completed!")
 

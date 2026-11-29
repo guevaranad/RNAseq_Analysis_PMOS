@@ -29,11 +29,13 @@ results_folder = project_folder / "results"
 results_folder.mkdir(exist_ok=True)
 
 
-# 3. Read differential expression results and cleann columns
+# 3. Read differential expression results and clean columns
 data = pd.read_csv(data_file_path, sep=",")
 data.columns = data.columns.str.strip()
+
 # Check column names
 print("Columns found:", data.columns.tolist())
+
 #print(data.head())
 #print(data.shape)
 

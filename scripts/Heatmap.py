@@ -121,15 +121,6 @@ heatmap.fig.suptitle(
     y=1.02
 )
 
-# 11. Save clustered gene order
-# This will be used by the DEG heatmap script.
-
-gene_order_path = results_folder / "TPM_gene_order.csv"
-
-pd.Series(
-    heatmap.data2d.index,
-    name="gene_id"
-).to_csv(gene_order_path, index=False)
 
 # 12. Save heatmap
 heatmap_plot_path = results_folder / "Heatmap_plot.png"
@@ -143,5 +134,4 @@ heatmap.savefig(
 plt.show()
 
 print("Heatmap saved:", heatmap_plot_path)
-print("Gene order saved:", gene_order_path)
 print("Number of genes displayed:", len(standardized_expression))
