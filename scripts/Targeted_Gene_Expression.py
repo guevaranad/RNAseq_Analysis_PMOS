@@ -230,9 +230,7 @@ figure, axes = plt.subplots(
 axes = axes.flatten()
 
 for index, gene in enumerate(target_genes):
-
     axis = axes[index]
-
     gene_data = expression_results[
         expression_results["Gene"] == gene
     ]
