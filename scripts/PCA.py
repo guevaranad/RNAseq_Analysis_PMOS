@@ -21,10 +21,11 @@ if not Path(data_file_path).is_file():
     sys.exit(1)
 
 
-# 2. Define results folder
-results_folder = Path("/Users/nadiaguevara/PycharmProjects/RNAseq_Analysis_PMOS/results")
-results_folder.mkdir(exist_ok=True)
+# 2. Define project and results folder
+project_folder = Path(__file__).resolve().parent.parent
 
+results_folder = project_folder / "results"
+results_folder.mkdir(parents=True, exist_ok=True)
 
 # 3. Read TPM data
 data = pd.read_csv(data_file_path, sep="\t")

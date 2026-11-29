@@ -166,44 +166,152 @@ print("\nGSEA results saved successfully!")
 print("Total pathways analyzed:", len(results))
 
 
-# 16. Create GSEA dot plot
-from gseapy import dotplot
 
-ax = dotplot(
-    results,
-    column="FDR q-val",
-    x="NES",
-    size=6,
-    top_term=20,
-    title="GSEA - GO Biological Processes (Il22r-/- vs. Il22r+/+)",
-    figsize=(10, 8),
-    cutoff=0.25
+# 16. Generate GO GSEA dot plot
+
+import numpy as np
+
+# Convert enrichment statistics to numeric values
+
+results["NES"] = pd.to_numeric(
+    results["NES"],
+    errors="coerce"
+)
+
+results["FDR q-val"] = pd.to_numeric(
+    results["FDR q-val"],
+    errors="coerce"
+)
+
+# Remove pathways with missing enrichment statistics
+
+plot_results = results.dropna(
+    subset=["NES", "FDR q-val"]
+).copy()
+
+
+# Select the top 20 pathways by FDR
+
+dotplot_df = (
+    plot_results
+    .sort_values("FDR q-val")
+    .head(20)
 )
 
 
-# 17. Save dot plot
-if ax is not None and hasattr(ax, "figure"):
-    fig = ax.figure
-else:
-    fig = plt.gcf()
+# Calculate -log10(FDR) for dot color
+
+# Clip very small FDR values to avoid log10(0)
+
+dotplot_df["FDR_score"] = -np.log10(
+    dotplot_df["FDR q-val"].clip(lower=1e-300)
+)
+
+
+# Sort pathways by NES for easier interpretation
+
+dotplot_df = dotplot_df.sort_values(
+    "NES",
+    ascending=True
+)
+
+
+# Create dot plot
+
+fig, ax = plt.subplots(figsize=(11, 9))
+
+scatter = ax.scatter(
+    dotplot_df["NES"],
+    dotplot_df["Term"],
+    c=dotplot_df["FDR_score"],
+    cmap="viridis",
+    s=100,
+    edgecolors="black",
+    linewidths=0.4
+)
+
+
+# Reference line at zero
+
+ax.axvline(
+    x=0,
+    linestyle="--",
+    color="gray",
+    linewidth=1
+)
+
+
+# Add labels and title
+
+ax.set_xlabel(
+    "Normalized Enrichment Score (NES)",
+    fontsize=11
+)
+
+ax.set_ylabel(
+    "GO Biological Process",
+    fontsize=11
+)
+
+ax.set_title(
+    "GO GSEA Pathway Enrichment (Il22r-/- vs Il22r+/+)",
+    fontsize=14,
+    fontweight="bold"
+)
+
+
+# Add colorbar for FDR
+
+colorbar = plt.colorbar(
+    scatter,
+    ax=ax
+)
+
+colorbar.set_label(
+    "-log10(FDR q-value)",
+    fontsize=10
+)
+
+
+# Adjust plot appearance
+
+ax.tick_params(
+    axis="y",
+    labelsize=9
+)
+
+ax.tick_params(
+    axis="x",
+    labelsize=10
+)
+
+plt.tight_layout()
+
+
+# 17. Save dot plot as PNG
 
 plot_path = (
-    gsea_folder /
-    "GSEA_GO_BP_2026_Il22r_KO_vs_WT_dotplot.png"
+    gsea_folder / "GSEA_GO_BP_2026_Il22r_KO_vs_WT_dotplot.png"
 )
 
-fig.savefig(
+plt.savefig(
     plot_path,
     dpi=300,
     bbox_inches="tight"
 )
 
-print("\nGSEA dot plot saved successfully!")
-print("Plot location:", plot_path.resolve())
-print("File exists:", plot_path.is_file())
 
-plt.show()
-plt.close(fig)
+# Save dot plot as PDF
+
+plt.savefig(
+    gsea_folder / "GSEA_GO_BP_2026_Il22r_KO_vs_WT_dotplot.pdf",
+    bbox_inches="tight"
+)
+
+plt.close()
+
+print("\nGO GSEA dot plot saved successfully!")
+print("Plot location:", plot_path.resolve())
 
 
 # 18. Create individual GSEA enrichment plots
