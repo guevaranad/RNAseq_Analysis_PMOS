@@ -75,8 +75,8 @@ For R packages,I used tximport, which imported the Salmon quantification and sum
 
 
 # Running the Analysis and Creating the Plots 
-
-I first created a PCA (Principle Component Analysis) Plot to determine whether the two experimental groups (IL22r+/+ WT and IL22r-/- KO), showed differences in their overall gene-expression profiles. 
+ # 1. PCA
+ I first created a PCA (Principle Component Analysis) Plot to determine whether the two experimental groups (IL22r+/+ WT and IL22r-/- KO), showed differences in their overall gene-expression profiles. 
 
 To create the PCA plot, I used the merged TPM file: 
 /Users/nadiaguevara/PycharmProjects/RNAseq_Analysis_PMOS/data/salmon.merged.gene_tpm.tsv
