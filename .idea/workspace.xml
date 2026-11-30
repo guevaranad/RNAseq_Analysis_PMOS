@@ -6,11 +6,6 @@
   <component name="ChangeListManager">
     <list default="true" id="57ea12f5-3900-451a-95f8-42f45a05d09a" name="Changes" comment="11/24">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/GSEA_KEGG.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/GSEA_KEGG.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/GSEA_test.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/GSEA_test_2.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/Heatmap.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/Heatmap.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/Volcano.py" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/Volcano.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -289,7 +284,7 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1794855375854</updated>
-      <workItem from="1794855376875" duration="82239000" />
+      <workItem from="1794855376875" duration="87872000" />
     </task>
     <task id="LOCAL-00001" summary="11/17">
       <option name="closed" value="true" />
@@ -355,7 +350,23 @@
       <option name="project" value="LOCAL" />
       <updated>1795918104084</updated>
     </task>
-    <option name="localTasksCounter" value="9" />
+    <task id="LOCAL-00009" summary="11/24">
+      <option name="closed" value="true" />
+      <created>1795931564314</created>
+      <option name="number" value="00009" />
+      <option name="presentableId" value="LOCAL-00009" />
+      <option name="project" value="LOCAL" />
+      <updated>1795931564314</updated>
+    </task>
+    <task id="LOCAL-00010" summary="11/24">
+      <option name="closed" value="true" />
+      <created>1795996749947</created>
+      <option name="number" value="00010" />
+      <option name="presentableId" value="LOCAL-00010" />
+      <option name="project" value="LOCAL" />
+      <updated>1795996749948</updated>
+    </task>
+    <option name="localTasksCounter" value="11" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
