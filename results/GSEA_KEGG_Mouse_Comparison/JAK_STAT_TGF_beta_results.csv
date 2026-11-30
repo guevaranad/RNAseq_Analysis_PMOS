@@ -1,0 +1,3 @@
+Name,Term,ES,NES,NOM p-val,FDR q-val,FWER p-val,Tag %,Gene %,Lead_genes
+prerank,JAK-STAT signaling pathway,-0.3912593113316536,-1.3051445776623942,0.05537459283387622,0.2266425449160556,1.0,40/130,14.22%,Bcl2l1;Cdkn1a;Stat1;Egf;Lif;Ccnd3;Stat3;Socs3;Ccnd1;Irf9;Ccnd2;Aox1;Pik3r3;Pdgfa;Ifngr2;Ctf1;Jak3;Il4ra;Osmr;Stat2;Cish;Pik3r2;Il6;Il13ra1;Bcl2;Il6st;Grb2;Il27ra;Ifngr1;Ifnlr1;Crlf2;Crebbp;Il11ra1;Socs5;Thpo;Epor;Socs1;Il3ra;Il2rb;Pdgfrb
+prerank,TGF-beta signaling pathway,-0.4126391883939187,-1.3005360888796091,0.08905380333951762,0.23142130619096998,1.0,15/83,6.41%,Gdf6;Dcn;Tgfbr2;Smad7;Id1;Fmod;Cdkn2b;Bmpr1a;Smad6;Mapk3;Tgfb1;Nbl1;Id3;Smad3;Ppp2r1a
