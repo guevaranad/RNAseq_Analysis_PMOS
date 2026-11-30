@@ -117,7 +117,7 @@ data = data.apply(pd.to_numeric, errors="coerce")
 
 Once you have the necessary calculations in place for your data, such as log expression of the TPM values, variance for each gene, and the amount of most variable genes (500 for this PCA), you can perform the PCA and create a PCA plot that will be saved under the results folder as “PCA_plot.png.” I also created a message that would print "PCA plot saved successfully!" once the code runs successfully. 
 
-
+ # 2. Volcano
 Next, I created a volcano plot, which required the differential expression file, “DESeq2_KO_vs_WT_results.csv,”  to run. The volcano plot is useful for visualization of the significant differential expression between the KO and WT experimental groups. The plot will display the genes as upregulated, downregulated, or not significant. My script for the volcano plot has a similar structure to the PCA, but it requires the DESeq2 results file on the command line instead. 
 
 Something important to add to the script is a line that removes genes with missing values because genes without a fold-change or adjusted p-value cannot be plotted correctly. I used the dropa() method for this, as it looks for the rows or columns with missing values (NaN): 
@@ -128,6 +128,7 @@ data = data.dropna(subset=["log2FoldChange", "padj"])
 
 Once I had all the genes with fold-change and adjusted p-values, I calculated the negative log10 adjusted p-values for each gene, assigned the threshold values for each gene, and finally created the volcano plot. In this plot, because the DESeq2 contrast is KO vs WT, a positive log2FoldChange indicates a higher expression in the KO group, while a more negative value indicates a higher expression in the WT group. The plot will be saved under the results folder and print "Volcano plot saved successfully:” with the volcano plot path if the script runs successfully. 
 
+ # 3. Heatmaps
 For the heatmaps, I created two plots, one with the TPM expression data and one with both the TPM and differential expression data. The first heatmap script, named “Heatmap.py,” used the tpm dataset as its import file. The purpose of this plot is to visualize which genes have the greatest variation in expression across my samples and to examine whether the two experimental groups differ in expression patterns or not.  Thus, a key part of this script is selecting the top 50 variable genes from the log expression values, which do not need to be statistically significant:
 
 #Log-transform TPM
@@ -175,6 +176,7 @@ matching_ids = [
 
 For visualization, I also imported the seaborn library for better comparison to the heatmap produced in the original study paper. 
 
+ # 4. GSEA
 Next, I created the GSEA plots. I also created two plots, one with the Gene Ontology (GO) Biological Process and the other with the Kyoto Encyclopedia of Genes and Genomes (KEGG) set. The first script was labeled “GSEA.py,” and used the GO gene set and the DESeq2 dataset as its imported file. The purpose of this first analysis was to plot the top 20 enriched biological processes in my variables. To complete this, I used the Wald statistic to create a ranked gene list. Since the DESeq2 comparison was KO vs WT, a positive Wald statistic indicates genes with higher expression in KO, and a negative Wald statistic indicates genes with higher expression in WT. I selected the gene names and corresponding Wald statistics, then sorted the genes from highest to lowest statistic:
 
 #Create ranked gene list
@@ -315,6 +317,7 @@ dotplot_df = pd.concat(
  
 This combination allowed me to visualize both the most highly enriched pathways and the two signaling pathways that were relevant to the original study.
 
+ # 5. Targeted Gene Expression
 Lastly, I created a Targeted Gene Expression analysis to focus on genes related to the original study’s research, which would include genes associated with different aspects of ovarian function, follicular development, and ovulation. My targeted gene list includes:
 
 
