@@ -1,4 +1,3 @@
-
 # Targeted gene-expression analysis
 # Comparison of ovulation-related genes in Il22r+/+ vs Il22r-/- granulosa cells
 # DESeq2 contrast: Il22r-/- vs Il22r+/+
@@ -14,9 +13,18 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 
-# 2. Define project paths and command-line inputs
+# 2. Define project paths and import configuration
 
 project_folder = Path(__file__).resolve().parent.parent
+
+sys.path.insert(0, str(project_folder))
+
+from configuration.TG_Expression_config import TGExpressionConfig
+
+parameters = TGExpressionConfig()
+
+
+# 3. Define command-line inputs
 
 if len(sys.argv) != 3:
     print(
@@ -41,27 +49,19 @@ for input_file in [gene_tpm_file, deseq_results_file]:
         sys.exit(f"ERROR: Input file not found: {input_file}")
 
 # Define output folder
-output_folder = project_folder / "results" / "Targeted_Gene_Expression"
+output_folder = project_folder / "results" / parameters.output_folder
 output_folder.mkdir(parents=True, exist_ok=True)
 
 print(f"TPM input: {gene_tpm_file}")
 print(f"DESeq2 input: {deseq_results_file}")
 
 
-# 3. Define the seven target genes from the paper
+# 4. Define the seven target genes from the paper
 
-target_genes = [
-    "Gdf9",
-    "Bmp15",
-    "Has2",
-    "Ptx3",
-    "Tnfaip6",
-    "Ptgs2",
-    "Adamts1"
-]
+target_genes = parameters.target_genes
 
 
-# 4. Import the expression and DESeq2 results
+# 5. Import the expression and DESeq2 results
 
 tpm_data = pd.read_csv(
     gene_tpm_file,
@@ -98,10 +98,7 @@ if "gene_id" not in tpm_data.columns:
 # Define original sample columns
 # Keep these names unchanged for matching the TPM data
 
-sample_columns = [
-    "WT_1", "WT_2", "WT_3",
-    "KO_1", "KO_2", "KO_3"
-]
+sample_columns = parameters.sample_columns
 
 # Check that all six sample columns are present
 for sample in sample_columns:
@@ -109,7 +106,7 @@ for sample in sample_columns:
         sys.exit(f"ERROR: Missing sample column: {sample}")
 
 
-# 5. Prepare gene identifiers for matching
+# 6. Prepare gene identifiers for matching
 
 # Remove version numbers from Ensembl gene IDs, if present
 tpm_data["gene_id_clean"] = (
@@ -142,7 +139,7 @@ deseq_results["padj"] = pd.to_numeric(
 )
 
 
-# 6. Extract the seven target genes
+# 7. Extract the seven target genes
 
 target_gene_results = []
 
@@ -183,9 +180,9 @@ for gene in target_genes:
 
         # Assign sample to experimental group
         if sample.startswith("WT"):
-            group = "Il22r+/+"
+            group = parameters.wt_group
         else:
-            group = "Il22r-/-"
+            group = parameters.ko_group
 
         target_gene_results.append({
             "Gene": gene,
@@ -199,7 +196,7 @@ for gene in target_genes:
         })
 
 
-# 7. Create the final expression dataframe
+# 8. Create the final expression dataframe
 
 expression_results = pd.DataFrame(target_gene_results)
 
@@ -208,7 +205,7 @@ if expression_results.empty:
 
 # Save expression values and DESeq2 statistics
 expression_results.to_csv(
-    output_folder / "Targeted_Gene_Expression_Results.csv",
+    output_folder / parameters.results_filename,
     index=False
 )
 
@@ -219,12 +216,12 @@ print("\nExpression results:")
 print(expression_results)
 
 
-# 8. Create expression plots
+# 9. Create expression plots
 
 figure, axes = plt.subplots(
-    nrows=4,
-    ncols=2,
-    figsize=(12, 15)
+    nrows=parameters.nrows,
+    ncols=parameters.ncols,
+    figsize=parameters.figure_size
 )
 
 axes = axes.flatten()
@@ -251,27 +248,27 @@ for index, gene in enumerate(target_genes):
 
     # Separate Il22r+/+ and Il22r-/- expression values
     wt_values = gene_data[
-        gene_data["Group"] == "Il22r+/+"
+        gene_data["Group"] == parameters.wt_group
     ]["log2_TPM"].dropna()
 
     ko_values = gene_data[
-        gene_data["Group"] == "Il22r-/-"
+        gene_data["Group"] == parameters.ko_group
     ]["log2_TPM"].dropna()
 
     # Plot individual biological replicates
     axis.scatter(
         np.full(len(wt_values), 1),
         wt_values,
-        s=65,
-        label="Il22r+/+",
+        s=parameters.point_size,
+        label=parameters.wt_group,
         zorder=3
     )
 
     axis.scatter(
         np.full(len(ko_values), 2),
         ko_values,
-        s=65,
-        label="Il22r-/-",
+        s=parameters.point_size,
+        label=parameters.ko_group,
         zorder=3
     )
 
@@ -286,9 +283,9 @@ for index, gene in enumerate(target_genes):
 
             axis.hlines(
                 mean_expression,
-                position - 0.18,
-                position + 0.18,
-                linewidth=2
+                position - parameters.mean_line_halfwidth,
+                position + parameters.mean_line_halfwidth,
+                linewidth=parameters.mean_line_width
             )
 
     # Retrieve DESeq2 statistics
@@ -311,10 +308,17 @@ for index, gene in enumerate(target_genes):
     )
 
     axis.set_xticks([1, 2])
-    axis.set_xticklabels(["Il22r+/+", "Il22r-/-"])
+    axis.set_xticklabels([
+        parameters.wt_group,
+        parameters.ko_group
+    ])
     axis.set_ylabel("log2(TPM + 1)")
-    axis.set_xlim(0.5, 2.5)
-    axis.grid(axis="y", linestyle="--", alpha=0.3)
+    axis.set_xlim(*parameters.x_axis_limits)
+    axis.grid(
+        axis="y",
+        linestyle=parameters.grid_line_style,
+        alpha=parameters.grid_alpha
+    )
 
 
 # Remove the unused eighth subplot
@@ -324,7 +328,7 @@ figure.delaxes(axes[7])
 figure.suptitle(
     "Expression of Ovulation-Related Genes "
     "(Il22r-/- vs Il22r+/+)",
-    fontsize=16,
+    fontsize=parameters.title_fontsize,
     fontweight="bold"
 )
 
@@ -332,21 +336,21 @@ figure.tight_layout(rect=[0, 0, 1, 0.96])
 
 # Save figure as PNG
 figure.savefig(
-    output_folder / "Ovulation_Related_Gene_Expression.png",
-    dpi=300,
+    output_folder / f"{parameters.plot_filename}.png",
+    dpi=parameters.plot_dpi,
     bbox_inches="tight"
 )
 
 # Save figure as PDF
 figure.savefig(
-    output_folder / "Ovulation_Related_Gene_Expression.pdf",
+    output_folder / f"{parameters.plot_filename}.pdf",
     bbox_inches="tight"
 )
 
 plt.close(figure)
 
 
-# 9. Finish
+# 10. Finish
 
 print("\nTargeted gene-expression analysis completed!")
 print(f"Results saved in: {output_folder}")

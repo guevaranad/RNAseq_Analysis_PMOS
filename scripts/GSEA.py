@@ -1,357 +1,306 @@
+# GO GSEA analysis
+# Comparison of IL22R KO vs. IL22R WT
+# Preranked GSEA using DESeq2 Wald statistics
 
-# GSEA Analysis and Dot Plot
-# Gene ranking based on DESeq2 Wald statistic
-# Comparison: Il22r-/- vs. Il22r+/+
 
-# 1. Import Python libraries
+# 1. Import libraries
+
+from pathlib import Path
 import sys
 import re
+
+import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import gseapy as gp
 
-from pathlib import Path
 
+# 2. Import configuration class
 
-# 2. Check command-line arguments
-if len(sys.argv) != 2:
-    print("Enter: python GSEA.py <DE_results_file>")
-    sys.exit(1)
-
-data_file_path = Path(sys.argv[1])
-
-# 3. Check if input file exists
-if not data_file_path.is_file():
-    print("File not found:", data_file_path)
-    sys.exit(1)
-
-
-# 4. Define project and output folders
 project_folder = Path(__file__).resolve().parent.parent
 
-results_folder = project_folder / "results"
+sys.path.insert(0, str(project_folder))
+
+from configuration.GSEA_config import GSEAGOConfig
+
+parameters = GSEAGOConfig()
+
+
+# 3. Define input and output paths
+
+if len(sys.argv) < 2:
+    sys.exit("No file inputted. Enter: 'python GSEA.py <DESeq2_results_file>'")
+
+input_file = Path(sys.argv[1])
+
+results_folder = project_folder / "results" / "GSEA_GO_BP_2026_Il22r_KO_vs_WT"
 results_folder.mkdir(parents=True, exist_ok=True)
 
-# Dedicated folder for this GSEA analysis
-gsea_folder = results_folder / "GSEA_GO_BP_2026_Il22r_KO_vs_WT"
-gsea_folder.mkdir(parents=True, exist_ok=True)
-
-# Separate folder for files generated internally by GSEApy
-gseapy_output_folder = gsea_folder / "gseapy_output"
-gseapy_output_folder.mkdir(parents=True, exist_ok=True)
+gseapy_folder = results_folder / "gseapy_output"
+gseapy_folder.mkdir(parents=True, exist_ok=True)
 
 
-# 5. Read DESeq2 results
-data = pd.read_csv(data_file_path, sep=",")
+# 4. Import DESeq2 results
 
-# Clean column names
-data.columns = data.columns.str.strip()
+data = pd.read_csv(input_file)
 
+# Check that required columns are present
 
-# 6. Check required columns
 required_columns = ["GENENAME", "stat"]
 
 for column in required_columns:
     if column not in data.columns:
-        print("Missing required column:", column)
-        sys.exit(1)
+        sys.exit(f"Missing required column: {column}")
 
 
-# 7. Convert Wald statistic to numeric
-data["stat"] = pd.to_numeric(
-    data["stat"], errors="coerce"
-)
+# 5. Prepare ranked gene list
 
+# Keep only the gene name and Wald statistic
 
-# 8. Remove missing and invalid values
-data = data.dropna(subset=["GENENAME", "stat"]).copy()
+data = data[["GENENAME", "stat"]].copy()
 
-# Clean gene symbols
-data["GENENAME"] = data["GENENAME"].astype(str).str.strip()
+# Convert Wald statistics to numeric values
 
-# Remove empty gene symbols
-data = data[data["GENENAME"] != ""].copy()
+data["stat"] = pd.to_numeric(data["stat"], errors="coerce")
 
+# Remove missing gene names and statistics
 
-# 9. Remove duplicate gene symbols
-# Keep the gene entry with the largest absolute Wald statistic
+data = data.dropna(subset=["GENENAME", "stat"])
+
+# Remove empty gene names
+
+data = data[data["GENENAME"].astype(str).str.strip() != ""]
+
+# Calculate absolute Wald statistic
 
 data["abs_stat"] = data["stat"].abs()
 
-data = data.sort_values(
-    "abs_stat",
-    ascending=False
-)
+# Sort by absolute Wald statistic, largest first
 
-data = data.drop_duplicates(
-    subset="GENENAME"
-)
+data = data.sort_values("abs_stat", ascending=False)
 
+# Remove duplicate gene symbols, keeping the largest absolute statistic
 
-# 10. Create ranked gene list
-# Positive Wald statistic = associated with Il22r-/-
-# Negative Wald statistic = associated with Il22r+/+
+data = data.drop_duplicates(subset="GENENAME", keep="first")
 
-ranking = data[["GENENAME", "stat"]].copy()
+# Rank genes by Wald statistic
 
-ranking = ranking.sort_values(
-    "stat",
-    ascending=False
-)
+ranking = data.set_index("GENENAME")["stat"]
 
-if ranking.empty:
-    print("Error: No valid genes available for GSEA.")
-    sys.exit(1)
+ranking = ranking.sort_values(ascending=False)
 
+# Display the first five ranked genes
 
-# 11. Save ranked gene list
-ranking.to_csv(
-    gsea_folder / "GSEA_ranked_genes.rnk",
-    sep="\t",
-    index=False,
-    header=False
-)
-
-print("Number of ranked genes:", len(ranking))
 print("\nTop ranked genes:")
 print(ranking.head())
 
+# Save the complete ranked gene list
 
-# 12. Run GSEA using GO Biological Process 2026
+ranking.to_csv(
+    results_folder / "GSEA_ranked_genes.rnk",
+    sep="\t",
+    header=False
+)
+
+print(f"\nTotal ranked genes: {len(ranking)}")
+
+
+# 6. Run preranked GSEA
+
+print("\nRunning GO Biological Process GSEA...")
 
 pre_res = gp.prerank(
     rnk=ranking,
-    gene_sets="GO_Biological_Process_2026",
-    organism="Mouse",
-    permutation_num=1000,
-    min_size=15,
-    max_size=500,
-    seed=42,
-    outdir=str(gseapy_output_folder),
+    gene_sets=parameters.gene_sets,
+    organism=parameters.organism,
+    permutation_num=parameters.permutation_num,
+    min_size=parameters.min_size,
+    max_size=parameters.max_size,
+    seed=parameters.seed,
+    outdir=str(gseapy_folder),
     verbose=True
 )
 
-print("\nGSEA analysis completed!")
+print("\nGSEA analysis complete.")
 
 
-# 13. Get GSEA results
+# 7. Export GSEA results
+
 results = pre_res.res2d.copy()
 
-if results.empty:
-    print("No GSEA pathways were returned.")
-    sys.exit(1)
-
-# Convert FDR values to numeric for sorting and plotting
-results["FDR q-val"] = pd.to_numeric(
-    results["FDR q-val"],
-    errors="coerce"
-)
-
-
-# 14. Display the top 20 pathways
-print("\nTOP 20 GSEA PATHWAYS:")
-
-print(
-    results.head(20).to_string(index=False)
-)
-
-
-# 15. Save GSEA results to CSV
 results.to_csv(
-    gsea_folder / "GSEA_GO_BP_2026_results.csv",
+    results_folder / "GSEA_GO_BP_2026_results.csv",
     index=False
 )
 
-print("\nGSEA results saved successfully!")
-print("Total pathways analyzed:", len(results))
+print("\nTop 20 GSEA pathways:")
+print(results.head(parameters.top_pathways_dotplot))
 
 
+# 8. Prepare results for dot plot
 
-# 16. Generate GO GSEA dot plot
+# Select the top pathways based on FDR
 
-import numpy as np
-
-# Convert enrichment statistics to numeric values
-
-results["NES"] = pd.to_numeric(
-    results["NES"],
-    errors="coerce"
-)
-
-results["FDR q-val"] = pd.to_numeric(
-    results["FDR q-val"],
-    errors="coerce"
-)
-
-# Remove pathways with missing enrichment statistics
-
-plot_results = results.dropna(
-    subset=["NES", "FDR q-val"]
-).copy()
-
-
-# Select the top 20 pathways by FDR
-
-dotplot_df = (
-    plot_results
-    .sort_values("FDR q-val")
-    .head(20)
-)
-
-
-# Calculate -log10(FDR) for dot color
-
-# Clip very small FDR values to avoid log10(0)
-
-dotplot_df["FDR_score"] = -np.log10(
-    dotplot_df["FDR q-val"].clip(lower=1e-300)
-)
-
-
-# Sort pathways by NES for easier interpretation
-
-dotplot_df = dotplot_df.sort_values(
-    "NES",
+dotplot_data = results.sort_values(
+    "FDR q-val",
     ascending=True
+).head(parameters.top_pathways_dotplot).copy()
+
+# Calculate -log10(FDR)
+
+dotplot_data["-log10(FDR)"] = -np.log10(
+    dotplot_data["FDR q-val"].clip(
+        lower=parameters.fdr_clip_lower
+    )
 )
 
+# Sort pathways by NES for plotting
 
-# Create dot plot
+dotplot_data = dotplot_data.sort_values("NES")
 
-fig, ax = plt.subplots(figsize=(11, 9))
+# Create y-axis positions
+
+y_positions = np.arange(len(dotplot_data))
+
+
+# 9. Create GO GSEA dot plot
+
+fig, ax = plt.subplots(
+    figsize=parameters.dotplot_figure_size
+)
 
 scatter = ax.scatter(
-    dotplot_df["NES"],
-    dotplot_df["Term"],
-    c=dotplot_df["FDR_score"],
-    cmap="viridis",
-    s=100,
-    edgecolors="black",
-    linewidths=0.4
+    dotplot_data["NES"],
+    y_positions,
+    c=dotplot_data["NES"],
+    cmap=parameters.dotplot_cmap,
+    s=parameters.dotplot_point_size,
+    edgecolors=parameters.dotplot_edge_color,
+    linewidths=parameters.dotplot_line_width
 )
 
-
-# Reference line at zero
+# Add reference line at NES = 0
 
 ax.axvline(
     x=0,
-    linestyle="--",
-    color="gray",
-    linewidth=1
+    linestyle=parameters.reference_line_style,
+    color=parameters.reference_line_color,
+    linewidth=parameters.reference_line_width
 )
 
+# Set pathway labels
 
-# Add labels and title
+ax.set_yticks(y_positions)
+ax.set_yticklabels(
+    dotplot_data["Term"],
+    fontsize=parameters.y_tick_fontsize
+)
+
+# Set axis labels
 
 ax.set_xlabel(
     "Normalized Enrichment Score (NES)",
-    fontsize=11
+    fontsize=parameters.x_label_fontsize
 )
 
 ax.set_ylabel(
     "GO Biological Process",
-    fontsize=11
+    fontsize=parameters.y_label_fontsize
 )
+
+# Set title
 
 ax.set_title(
-    "GO GSEA Pathway Enrichment (Il22r-/- vs Il22r+/+)",
-    fontsize=14,
+    "GSEA - GO Biological Process (KO vs WT)",
+    fontsize=parameters.title_fontsize,
     fontweight="bold"
-)
-
-
-# Add colorbar for FDR
-
-colorbar = plt.colorbar(
-    scatter,
-    ax=ax
-)
-
-colorbar.set_label(
-    "-log10(FDR q-value)",
-    fontsize=10
-)
-
-
-# Adjust plot appearance
-
-ax.tick_params(
-    axis="y",
-    labelsize=9
 )
 
 ax.tick_params(
     axis="x",
-    labelsize=10
+    labelsize=parameters.x_tick_fontsize
+)
+
+# Add colorbar
+
+colorbar = plt.colorbar(scatter, ax=ax)
+
+colorbar.set_label(
+    "Normalized Enrichment Score (NES)",
+    fontsize=parameters.colorbar_fontsize
 )
 
 plt.tight_layout()
 
+# Save dot plot
 
-# 17. Save dot plot as PNG
-
-plot_path = (
-    gsea_folder / "GSEA_GO_BP_2026_Il22r_KO_vs_WT_dotplot.png"
+plt.savefig(
+    results_folder / "GSEA_GO_BP_2026_dotplot.png",
+    dpi=parameters.plot_dpi
 )
 
 plt.savefig(
-    plot_path,
-    dpi=300,
-    bbox_inches="tight"
-)
-
-
-# Save dot plot as PDF
-
-plt.savefig(
-    gsea_folder / "GSEA_GO_BP_2026_Il22r_KO_vs_WT_dotplot.pdf",
+    results_folder / "GSEA_GO_BP_2026_dotplot.pdf",
     bbox_inches="tight"
 )
 
 plt.close()
 
-print("\nGO GSEA dot plot saved successfully!")
-print("Plot location:", plot_path.resolve())
+print("\nGO GSEA dot plot saved.")
 
 
-# 18. Create individual GSEA enrichment plots
+# 10. Generate individual enrichment plots for top pathways
 
-# Select the top 5 pathways by FDR
-top_pathways = results.sort_values("FDR q-val").head(5)
+enrichment_data = results.sort_values(
+    "FDR q-val",
+    ascending=True
+).head(parameters.top_pathways_enrichment)
 
-for pathway in top_pathways["Term"]:
+print("\nGenerating individual enrichment plots...")
+
+for _, row in enrichment_data.iterrows():
+
+    pathway = row["Term"]
 
     # Generate enrichment plot
+
     axes = gp.plot.gseaplot(
         rank_metric=pre_res.ranking,
         term=pathway,
         **pre_res.results[pathway]
     )
 
-    # Get the figure associated with the GSEApy axes
     fig = axes[0].figure
 
-    # Add overall figure title
+    # Set plot title
+
     fig.suptitle(
-        f"{pathway}\nIL22R KO vs. IL22R WT",
-        fontsize=16
+        pathway,
+        fontsize=parameters.enrichment_title_fontsize
     )
 
-    # Leave room for the title
-    fig.tight_layout(rect=[0, 0, 1, 0.90])
+    fig.tight_layout(
+        rect=[0, 0, 1, 0.90]
+    )
 
-    # Save each pathway plot
-    safe_name = pathway.replace("/", "_").replace(" ", "_")
+    # Create a safe filename
+
+    safe_name = re.sub(
+        r"[^\w.-]+",
+        "_",
+        pathway
+    )
+
+    # Save enrichment plot
 
     fig.savefig(
-        gsea_folder / f"GSEA_Il22r_{safe_name}.png",
-        dpi=300,
+        results_folder / f"GSEA_Il22r_{safe_name}.png",
+        dpi=parameters.plot_dpi,
         bbox_inches="tight"
     )
 
     plt.close(fig)
 
-print("Individual enrichment plots saved successfully!")
+print("\nIndividual enrichment plots saved.")
 
-
-
+print("\nGO GSEA analysis finished successfully.")

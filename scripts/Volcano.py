@@ -1,4 +1,5 @@
 #Volcano Plot:
+
 # Import libraries
 import pandas as pd
 import numpy as np
@@ -8,7 +9,18 @@ import sys
 from pathlib import Path
 
 
-# 1. Check command-line arguments, use ! so no input other than 1 file
+# 1. Define project folder and import configuration
+
+project_folder = Path(__file__).resolve().parent.parent
+
+sys.path.insert(0, str(project_folder))
+
+from configuration.Volcano_config import VolcanoConfig
+
+parameters = VolcanoConfig()
+
+
+# 2. Check command-line arguments, use ! so no input other than 1 file
 if len(sys.argv) != 2:
     print("No file inputted. Enter: 'python Volcano.py <DE_results_file>' in the command line.")
     sys.exit(1)
@@ -22,14 +34,13 @@ if not Path(data_file_path).is_file():
     sys.exit(1)
 
 
-# 2. Define results folder
-project_folder = Path(__file__).resolve().parent.parent
+# 3. Define results folder
 
 results_folder = project_folder / "results"
 results_folder.mkdir(exist_ok=True)
 
 
-# 3. Read differential expression results and clean columns
+# 4. Read differential expression results and clean columns
 data = pd.read_csv(data_file_path, sep=",")
 data.columns = data.columns.str.strip()
 
@@ -39,7 +50,7 @@ print("Columns found:", data.columns.tolist())
 #print(data.head())
 #print(data.shape)
 
-# 4. Check required columns
+# 5. Check required columns
 required_columns = ["log2FoldChange", "padj"]
 
 for column in required_columns:
@@ -48,7 +59,7 @@ for column in required_columns:
         sys.exit(1)
 
 
-# 5. Convert values to numeric
+# 6. Convert values to numeric
 data["log2FoldChange"] = pd.to_numeric(
     data["log2FoldChange"], errors="coerce"
 )
@@ -63,18 +74,18 @@ data = data.dropna(subset=["log2FoldChange", "padj"])
 data = data[data["padj"].between(0, 1)]
 
 
-# 6. Calculate negative log10 adjusted p-value
+# 7. Calculate negative log10 adjusted p-value
 data["negative_log10_padj"] = -np.log10(
-    data["padj"].clip(lower=1e-300)
+    data["padj"].clip(lower=parameters.padj_clip_lower)
 )
 
 
-# 7. Define significance thresholds
-padj_threshold = 0.05
-fold_change_threshold = 1
+# 8. Define significance thresholds
+padj_threshold = parameters.padj_threshold
+fold_change_threshold = parameters.fold_change_threshold
 
 
-# 8. Categorize genes by significance
+# 9. Categorize genes by significance
 data["Significance"] = "Not significant"
 
 data.loc[
@@ -90,8 +101,8 @@ data.loc[
 ] = "Downregulated"
 
 
-# 9. Create volcano plot
-plt.figure(figsize=(9, 7))
+# 10. Create volcano plot
+plt.figure(figsize=parameters.figure_size)
 
 for significance_group in [
     "Not significant",
@@ -105,45 +116,45 @@ for significance_group in [
         group_data["log2FoldChange"],
         group_data["negative_log10_padj"],
         label=significance_group,
-        s=20,
-        alpha=0.7
+        s=parameters.point_size,
+        alpha=parameters.point_alpha
     )
 
 
-# 10. Add significance threshold lines
+# 11. Add significance threshold lines
 plt.axhline(
     -np.log10(padj_threshold),
     linestyle="--",
-    linewidth=1
+    linewidth=parameters.threshold_line_width
 )
 
 plt.axvline(
     fold_change_threshold,
     linestyle="--",
-    linewidth=1
+    linewidth=parameters.threshold_line_width
 )
 
 plt.axvline(
     -fold_change_threshold,
     linestyle="--",
-    linewidth=1
+    linewidth=parameters.threshold_line_width
 )
 
 
-# 11. Add plot labels and formatting
+# 12. Add plot labels and formatting
 plt.xlabel("Log2 Fold Change (Il22r-/- vs Il22r+/+)")
 plt.ylabel("-Log10 Adjusted P-value")
 plt.title("Differential Gene Expression: Il22r⁻/⁻ vs. Il22r⁺/⁺")
 
 plt.legend(title="Gene Expression")
-plt.grid(alpha=0.3)
+plt.grid(alpha=parameters.grid_alpha)
 plt.tight_layout()
 
 
-# 12. Save and display volcano plot
+# 13. Save and display volcano plot
 volcano_plot_path = results_folder / "Volcano_plot.png"
 
-plt.savefig(volcano_plot_path, dpi=300)
+plt.savefig(volcano_plot_path, dpi=parameters.plot_dpi)
 
 plt.show()
 

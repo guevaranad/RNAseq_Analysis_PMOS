@@ -13,9 +13,16 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 
-# 2. Define project paths and input file
+# 2. Define project paths and import configuration
 
 project_folder = Path(__file__).resolve().parent.parent
+
+sys.path.insert(0, str(project_folder))
+
+from configuration.GSEA_KEGG_config import GSEA_KEGGConfig
+
+parameters = GSEA_KEGGConfig()
+
 
 # Get DESeq2 results CSV from command-line argument
 
@@ -134,12 +141,12 @@ print(f"Ranked gene list saved: {ranking_file}")
 
 kegg_results = gp.prerank(
     rnk=ranking,
-    gene_sets="KEGG_2019_Mouse",
-    organism="Mouse",
-    permutation_num=1000,
-    min_size=15,
-    max_size=500,
-    seed=42,
+    gene_sets=parameters.gene_sets,
+    organism=parameters.organism,
+    permutation_num=parameters.permutation_num,
+    min_size=parameters.min_size,
+    max_size=parameters.max_size,
+    seed=parameters.seed,
     outdir=str(output_folder)
 )
 
@@ -160,10 +167,7 @@ print("Complete GSEA results saved!")
 
 # 6. Identify JAK-STAT and TGF-beta pathways
 
-target_pathways = {
-    "JAK_STAT": "JAK-STAT signaling pathway",
-    "TGF_beta": "TGF-beta signaling pathway"
-}
+target_pathways = parameters.target_pathways
 
 selected_pathways = []
 
@@ -254,7 +258,7 @@ comparison_df["Pathway"] = [
 
 # 9. Plot normalized enrichment scores
 
-fig, ax = plt.subplots(figsize=(9, 5))
+fig, ax = plt.subplots(figsize=parameters.nes_figure_size)
 
 # Assign a separate vertical position to each pathway
 
@@ -263,7 +267,7 @@ y_positions = np.arange(len(comparison_df))
 bars = ax.barh(
     y_positions,
     comparison_df["NES"],
-    height=0.5
+    height=parameters.bar_height
 )
 
 # Set pathway labels
@@ -275,8 +279,8 @@ ax.set_yticklabels(comparison_df["Pathway"])
 
 ax.axvline(
     x=0,
-    linestyle="--",
-    linewidth=1
+    linestyle=parameters.reference_line_style,
+    linewidth=parameters.reference_line_width
 )
 
 ax.set_xlabel("Normalized Enrichment Score (NES)")
@@ -291,7 +295,11 @@ for bar, nes, fdr in zip(
     comparison_df["FDR q-val"]
 ):
 
-    label_position = nes + 0.05 if nes >= 0 else nes - 0.05
+    label_position = (
+        nes + parameters.nes_label_offset
+        if nes >= 0
+        else nes - parameters.nes_label_offset
+    )
 
     ax.text(
         label_position,
@@ -299,7 +307,7 @@ for bar, nes, fdr in zip(
         f"NES={nes:.3f} | FDR={fdr:.3f}",
         va="center",
         ha="left" if nes >= 0 else "right",
-        fontsize=9
+        fontsize=parameters.nes_label_fontsize
     )
 
 plt.tight_layout()
@@ -308,7 +316,7 @@ plt.tight_layout()
 
 plt.savefig(
     comparison_folder / "KEGG_NES_comparison.png",
-    dpi=300,
+    dpi=parameters.plot_dpi,
     bbox_inches="tight"
 )
 
@@ -346,7 +354,7 @@ plot_results = results_df.dropna(
 top_pathways = (
     plot_results
     .sort_values("FDR q-val")
-    .head(20)
+    .head(parameters.top_pathways_dotplot)
 )
 
 
@@ -374,7 +382,9 @@ dotplot_df = pd.concat(
 # Calculate -log10(FDR) for dot color
 
 dotplot_df["FDR_score"] = -np.log10(
-    dotplot_df["FDR q-val"].clip(lower=1e-300)
+    dotplot_df["FDR q-val"].clip(
+        lower=parameters.fdr_clip_lower
+    )
 )
 
 
@@ -388,16 +398,16 @@ dotplot_df = dotplot_df.sort_values(
 
 # Create dot plot
 
-fig, ax = plt.subplots(figsize=(11, 9))
+fig, ax = plt.subplots(figsize=parameters.dotplot_figure_size)
 
 scatter = ax.scatter(
     dotplot_df["NES"],
     dotplot_df["Term"],
     c=dotplot_df["FDR_score"],
-    cmap="viridis",
-    s=100,
-    edgecolors="black",
-    linewidths=0.4
+    cmap=parameters.dotplot_cmap,
+    s=parameters.dotplot_point_size,
+    edgecolors=parameters.dotplot_edge_color,
+    linewidths=parameters.dotplot_line_width
 )
 
 
@@ -405,9 +415,9 @@ scatter = ax.scatter(
 
 ax.axvline(
     x=0,
-    linestyle="--",
-    color="gray",
-    linewidth=1
+    linestyle=parameters.dotplot_reference_line_style,
+    color=parameters.dotplot_reference_line_color,
+    linewidth=parameters.dotplot_reference_line_width
 )
 
 
@@ -415,17 +425,17 @@ ax.axvline(
 
 ax.set_xlabel(
     "Normalized Enrichment Score (NES)",
-    fontsize=11
+    fontsize=parameters.x_label_fontsize
 )
 
 ax.set_ylabel(
     "KEGG Pathway",
-    fontsize=11
+    fontsize=parameters.y_label_fontsize
 )
 
 ax.set_title(
     "KEGG GSEA Pathway Enrichment (Il22r-/- vs Il22r+/+)",
-    fontsize=14,
+    fontsize=parameters.title_fontsize,
     fontweight="bold"
 )
 
@@ -439,7 +449,7 @@ colorbar = plt.colorbar(
 
 colorbar.set_label(
     "-log10(FDR q-value)",
-    fontsize=10
+    fontsize=parameters.colorbar_fontsize
 )
 
 
@@ -447,12 +457,12 @@ colorbar.set_label(
 
 ax.tick_params(
     axis="y",
-    labelsize=9
+    labelsize=parameters.y_tick_fontsize
 )
 
 ax.tick_params(
     axis="x",
-    labelsize=10
+    labelsize=parameters.x_tick_fontsize
 )
 
 plt.tight_layout()
@@ -462,7 +472,7 @@ plt.tight_layout()
 
 plt.savefig(
     comparison_folder / "KEGG_GSEA_dotplot.png",
-    dpi=300,
+    dpi=parameters.plot_dpi,
     bbox_inches="tight"
 )
 

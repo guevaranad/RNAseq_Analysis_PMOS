@@ -1,4 +1,3 @@
-
 # Heatmap of Top 50 Variable Genes
 # Expression displayed using TPM values
 
@@ -10,7 +9,18 @@ import sys
 
 from pathlib import Path
 
-# 1. Check command-line arguments
+
+# 1. Define project folder and import configuration
+project_folder = Path(__file__).resolve().parent.parent
+
+sys.path.insert(0, str(project_folder))
+
+from configuration.Heatmap_config import HeatmapConfig
+
+parameters = HeatmapConfig()
+
+
+# 2. Check command-line arguments
 if len(sys.argv) != 2:
     print("Enter: python Heatmap.py <TPM_file>")
     sys.exit(1)
@@ -21,12 +31,12 @@ if not data_file_path.is_file():
     print("File not found:", data_file_path)
     sys.exit(1)
 
-# 2. Define results folder
-project_folder = Path(__file__).resolve().parent.parent
+
+# 3. Define results folder
 results_folder = project_folder / "results"
 results_folder.mkdir(exist_ok=True)
 
-# 3. Read TPM data
+# 4. Read TPM data
 data = pd.read_csv(data_file_path, sep="\t")
 data = data.set_index("gene_id")
 
@@ -36,22 +46,27 @@ data = data.drop(columns=["gene_name"])
 data = data.apply(pd.to_numeric, errors="coerce")
 data = data.dropna()
 
-# 4. Filter low-expression genes
-filtered_data = data.loc[(data > 1).sum(axis=1) >= 2]
+# 5. Filter low-expression genes
+filtered_data = data.loc[
+    (data > parameters.min_expression).sum(axis=1)
+    >= parameters.min_samples
+]
+
 gene_names = gene_names.loc[filtered_data.index]
 
-# 5. Log-transform TPM
+# 6. Log-transform TPM
 log_expression = np.log2(filtered_data + 1)
 
-# 6. Select top 50 variable genes
+# 7. Select top variable genes
 gene_variance = log_expression.var(axis=1)
+
 top_genes = gene_variance.sort_values(
-    ascending=False
-).head(50).index
+    ascending=parameters.ascending_variance
+).head(parameters.top_n_genes).index
 
 top_expression = log_expression.loc[top_genes]
 
-# 7. Calculate gene-wise Z-scores
+# 8. Calculate gene-wise Z-scores
 standardized_expression = top_expression.sub(
     top_expression.mean(axis=1), axis=0
 )
@@ -61,7 +76,7 @@ standardized_expression = standardized_expression.div(
     axis=0
 ).dropna()
 
-# 8. Gene labels
+# 9. Gene labels
 heatmap_gene_names = gene_names.loc[
     standardized_expression.index
 ]
@@ -71,7 +86,7 @@ heatmap_gene_names = heatmap_gene_names.where(
     standardized_expression.index
 )
 
-# 9. Sample annotations
+# 10. Sample annotations
 sample_groups = pd.Series(
     ["Il22r-/-" if sample.startswith("KO") else "Il22r+/+"
      for sample in standardized_expression.columns],
@@ -91,25 +106,25 @@ sample_labels = [
 ]
 
 
-# 10. Create heatmap
+# 11. Create heatmap
 heatmap = sns.clustermap(
     standardized_expression,
-    cmap="RdBu_r",
-    vmin=-2,
-    vmax=2,
-    center=0,
-    row_cluster=True,
-    col_cluster=True,
-    metric="euclidean",
-    method="average",
+    cmap=parameters.cmap,
+    vmin=parameters.vmin,
+    vmax=parameters.vmax,
+    center=parameters.center,
+    row_cluster=parameters.row_cluster,
+    col_cluster=parameters.col_cluster,
+    metric=parameters.metric,
+    method=parameters.method,
     col_colors=group_colors,
     xticklabels=sample_labels,
     yticklabels=heatmap_gene_names.tolist(),
-    figsize=(10, 12),
-    dendrogram_ratio=(0.18, 0.18),
+    figsize=parameters.figure_size,
+    dendrogram_ratio=parameters.dendrogram_ratio,
     cbar_kws={
         "label": "Z-score",
-        "ticks": [-2, -1, 0, 1, 2]
+        "ticks": parameters.colorbar_ticks
     }
 )
 
@@ -127,7 +142,7 @@ heatmap_plot_path = results_folder / "Heatmap_plot.png"
 
 heatmap.savefig(
     heatmap_plot_path,
-    dpi=300,
+    dpi=parameters.plot_dpi,
     bbox_inches="tight"
 )
 
